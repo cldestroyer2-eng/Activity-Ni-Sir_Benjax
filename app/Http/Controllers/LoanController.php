@@ -24,9 +24,9 @@ class LoanController extends Controller
             ->when($validated['type'] ?? null, function (Builder $query, string $type): void {
                 $query->where('loans.type', $type);
             })
+            ->orderBy('loans.id')
             ->orderBy('debtors.lname')
             ->orderBy('debtors.fname')
-            ->orderBy('loans.id')
             ->paginate(25)
             ->withQueryString();
 

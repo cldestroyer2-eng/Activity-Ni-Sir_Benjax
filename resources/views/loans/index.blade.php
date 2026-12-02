@@ -6,6 +6,13 @@
     <title>Loans</title>
 </head>
 <body>
+
+
+    <nav aria-label="Main navigation">
+            <a href="{{ route('loans.index') }}" aria-current="page">Loans</a>
+            <a href="{{ route('debtors.index') }}">Debtors</a>
+    </nav>
+    
     <form method="GET" action="{{ route('loans.index') }}">
         <label for="type">Filter Type:</label>
         <select id="type" name="type">
@@ -17,7 +24,7 @@
         <button type="submit">Filter</button>
     </form>
 
-    <table border="1" cellpadding="8">
+    <table border="1" cellpadding="8" cellspacing="0">
         <thead>
             <tr>
                 <th scope="col">ID</th>
@@ -27,6 +34,7 @@
                 <th scope="col">Principal</th>
                 <th scope="col">Balance</th>
                 <th scope="col">Occupation</th>
+                <th scope="col">Status</th>
             </tr>
         </thead>
         <tbody>
@@ -39,10 +47,11 @@
                     <td>₱{{ number_format($loan->principal, 2) }}</td>
                     <td>₱{{ number_format($loan->balance, 2) }}</td>
                     <td>{{ $loan->debtor->occupation }}</td>
+                    <td>{{ ucfirst($loan->status) }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7">No loans to display.</td>
+                    <td colspan="9">No loans to display.</td>
                 </tr>
             @endforelse
         </tbody>

@@ -8,4 +8,8 @@ Route::redirect('/', '/loans')->name('home');
 
 Route::get('/loans', [LoanController::class, 'index'])->name('loans.index');
 
-Route::resource('debtors', DebtorController::class)->only(['index', 'show']);
+Route::get('/debtors', [DebtorController::class, 'index'])->name('debtors.index');
+
+// Route::resource('debtors', DebtorController::class)->only(['index', 'show']);
+
+Route::resource('debtors', DebtorController::class)->only(['show']);
