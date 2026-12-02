@@ -32,7 +32,7 @@
                 <th scope="col">Terms</th>
                 <th scope="col">Principal</th>
                 <th scope="col">Balance</th>
-                <th scope="col">Occupation</th>
+                {{-- <th scope="col">Occupation</th> --}}
             </tr>
         </thead>
         <tbody class="divide-y divide-stone-200 dark:divide-stone-800">
@@ -43,8 +43,8 @@
                     <td class="px-5 py-4">{{ ucfirst($loan->type) }}</td>
                     <td class="px-5 py-4">{{ $loan->terms }}</td>
                     <td class="px-5 py-4">₱{{ number_format($loan->principal, 2) }}</td>
-                    <td class="px-5 py-4">₱{{ number_format($loan->balance, 2) }}</td>
-                    <td class="px-5 py-4">{{ $loan->debtor->occupation }}</td>
+                    <td class="px-5 py-4">{{ number_format($loan->balance, 2) }}</td>
+                    {{-- <td class="px-5 py-4">{{ $loan->debtor->occupation }}</td> --}}
                     <td class="px-5 py-4 text-right">
                                 <a href="{{ url('/loans/' . $loan->id) }}"
                                     aria-label="View {{ $loan->debtor->fname }} {{ $loan->debtor->lname }}"
