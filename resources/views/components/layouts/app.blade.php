@@ -22,7 +22,6 @@
                         Debtors
                     </a>
                 </nav>
-
                 <nav aria-label="Main navigation">
                     <a href="{{ route('loans.index') }}"
                         @if (request()->routeIs('loans.index')) aria-current="page" @endif

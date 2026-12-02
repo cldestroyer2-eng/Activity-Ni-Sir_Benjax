@@ -12,7 +12,7 @@ class LoanController extends Controller
 {
     public function index(Request $request): View
     {
-        $loanTypes = ['Daily', 'Weekly', 'Monthly'];
+        $loanTypes = ['daily', 'weekly', 'monthly'];
         $validated = $request->validate([
             'type' => ['nullable', Rule::in($loanTypes)],
         ]);
@@ -35,8 +35,14 @@ class LoanController extends Controller
         ]);
     }
 
-    // public function show(Loan $loan): View
-    // {
-    //     return view('loans.show', ['loan' => $loan]);
-    // }
+
+    public function show(Loan $loan): View
+    {
+        $loan->load([
+            'debtor',
+            'paymentSchedules' => fn ($query) => $query->orderBy('date')->orderBy('id'),
+        ]);
+
+        return view ('loans.show', ['loan' => $loan]);
+    }
 }

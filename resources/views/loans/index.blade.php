@@ -26,25 +26,32 @@
     <table border="1" cellpadding="8">
         <thead>
             <tr>
-                <th>ID</th>
-                <th>Debtor</th>
-                <th>Type</th>
-                <th>Terms</th>
-                <th>Principal</th>
-                <th>Balance</th>
-                <th>Occupation</th>
+                <th scope="col">ID</th>
+                <th scope="col">Debtor</th>
+                <th scope="col">Type</th>
+                <th scope="col">Terms</th>
+                <th scope="col">Principal</th>
+                <th scope="col">Balance</th>
+                <th scope="col">Occupation</th>
             </tr>
         </thead>
-        <tbody>
+        <tbody class="divide-y divide-stone-200 dark:divide-stone-800">
             @foreach ($loans as $loan)
-                <tr>
-                    <td>{{ $loan->id }}</td>
-                    <td>{{ $loan->debtor->lname }}, {{ $loan->debtor->fname }}</td>
-                    <td>{{ ucfirst($loan->type) }}</td>
-                    <td>{{ $loan->terms }}</td>
-                    <td>{{ number_format($loan->principal, 2) }}</td>
-                    <td>{{ number_format($loan->balance, 2) }}</td>
-                    <td>{{ $loan->debtor->occupation }}</td>
+                <tr class="hover:bg-stone-50 dark:hover:bg-stone-800/50">
+                    <td class="px-5 py-4">{{ $loan->id }}</td>
+                    <td class="px-5 py-4">{{ $loan->debtor->lname }}, {{ $loan->debtor->fname }}</td>
+                    <td class="px-5 py-4">{{ ucfirst($loan->type) }}</td>
+                    <td class="px-5 py-4">{{ $loan->terms }}</td>
+                    <td class="px-5 py-4">₱{{ number_format($loan->principal, 2) }}</td>
+                    <td class="px-5 py-4">₱{{ number_format($loan->balance, 2) }}</td>
+                    <td class="px-5 py-4">{{ $loan->debtor->occupation }}</td>
+                    <td class="px-5 py-4 text-right">
+                                <a href="{{ url('/loans/' . $loan->id) }}"
+                                    aria-label="View {{ $loan->debtor->fname }} {{ $loan->debtor->lname }}"
+                                    class="rounded-md bg-teal-50 px-3 py-2 font-semibold text-teal-800 hover:bg-teal-100 dark:bg-teal-950 dark:text-teal-200 dark:hover:bg-teal-900">
+                                    View
+                                </a>
+                    </td>
                 </tr>
             @endforeach
         </tbody>

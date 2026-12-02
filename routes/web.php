@@ -11,3 +11,8 @@ Route::get('/loans', [LoanController::class, 'index'])->name('loans.index');
 Route::get('/debtors', [DebtorController::class, 'index'])->name('debtors.index');
 
 Route::resource('debtors', DebtorController::class)->only(['index', 'show']);
+
+Route::get('/loans/{loan}', [LoanController::class, 'show']);
+
+// Route::resource('loans', LoanController::class)->only(['index', 'show']);
+
