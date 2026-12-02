@@ -35,6 +35,7 @@
                 <th scope="col">Balance</th>
                 <th scope="col">Occupation</th>
                 <th scope="col">Status</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
             </tr>
         </thead>
         <tbody>
@@ -48,6 +49,13 @@
                     <td>₱{{ number_format($loan->balance, 2) }}</td>
                     <td>{{ $loan->debtor->occupation }}</td>
                     <td>{{ ucfirst($loan->status) }}</td>
+                      <td class="px-5 py-4 text-right">
+                        <a href="{{ route('loans.show', $loan) }}"
+                                    aria-label="View loan #{{ $loan->id }}"
+                                    class="rounded-md bg-teal-50 px-3 py-2 font-semibold text-teal-800 hover:bg-teal-100 dark:bg-teal-950 dark:text-teal-200 dark:hover:bg-teal-900">
+                                    View
+                        </a>
+                      </td>
                 </tr>
             @empty
                 <tr>
