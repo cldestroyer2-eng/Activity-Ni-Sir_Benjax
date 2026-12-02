@@ -44,5 +44,6 @@
         </div>
 
         {{ $debtors->links() }}
+        {{-- {{ $loans->links() }} --}}
     </div>
 </x-layouts.app>

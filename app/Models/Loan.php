@@ -10,7 +10,7 @@ class Loan extends Model
 {
     public function debtor(): BelongsTo
     {
-        return $this->belongsTo(Debtor::class);
+        return $this->belongsTo(Debtor::class, 'debtor_id');
     }
 
     public function paymentSchedules(): HasMany
