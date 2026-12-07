@@ -1,45 +1,44 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Overdue Payments</title>
+    <title>Overdue Reports</title>
 </head>
 <body>
+
     <h1>Overdue Payments</h1>
-    <hr>
-    <table border="1" width="100%">
+
+    <table border="1" cellpadding="10">
         <thead>
             <tr>
-                <th>Debtor</th>
-                <th>Address</th>
-                <th>Phone</th>
-                <th>Date</th>
-                <th>Aging</th>
-                <th>Payable</th>
+                <th>ID</th>
+                <th>Balance</th>
+                <th>Due Date</th>
+                <th>Days Overdue</th>
             </tr>
         </thead>
 
         <tbody>
-            @php $total = 0; @endphp
-            @foreach($overdue as $od)
-            @php $total += $od->payable; @endphp
-            <tr>
-                <td>{{ $od->loan->debtor->full_name }}</td>
-                <td>{{ $od->loan->debtor->address }}</td>
-                <td>{{ $od->debtor->cell_no }}</td>
-                <td>{{ $od->format('M d, Y') }}</td>
-                <td>
-                    @php
-                        $diff = \Carbon\Carbon::parse($od->date)->diffInDays($today);
-                    @endphp
-
-                        ({{ $diff }} days)
-                </td>
-            </tr>
+            @forelse ($overdues as $od)
+                <tr>
+                    <td>{{ $od->id }}</td>
+                    <td>{{ $od->balance }}</td>
+                    <td>
+                        {{ \Carbon\Carbon::parse($od->date)->format('M d, Y') }}
+                    </td>
+                    <td>
+                        {{ \Carbon\Carbon::parse($od->date)->diffInDays(now()) }} days
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="4">No overdue payments found.</td>
+                </tr>
+            @endforelse
         </tbody>
     </table>
-    <!-- Add your logic to display overdue payments here -->
+
 </body>
 </html>
