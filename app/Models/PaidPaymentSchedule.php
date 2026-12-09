@@ -16,4 +16,11 @@ class PaidPaymentSchedule extends Model
     {
         return $this->belongsTo(PaymentSchedule::class);
     }
+
+    protected function casts(): array
+    {
+        return [
+            'date' => 'date',
+        ];
+    }
 }

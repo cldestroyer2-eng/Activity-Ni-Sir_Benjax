@@ -11,4 +11,14 @@ class Debtor extends Model
     {
         return $this->hasMany(Loan::class);
     }
+
+    public function getFullNameAttribute(): string
+    {
+        return $this->lname.' '.$this->fname;
+    }
+
+    public function getFullAddressAttribute(): string
+    {
+        return $this->barangay.', '.$this->town.', '.$this->province.'';
+    }
 }
