@@ -18,7 +18,8 @@ class ReportController extends Controller
         ->get();
 
         return view('reports.overdue', [
-            'overdues' => $overdues
+            'overdues' => $overdues,
+            'today' => $today,
         ]);
     }
 }
