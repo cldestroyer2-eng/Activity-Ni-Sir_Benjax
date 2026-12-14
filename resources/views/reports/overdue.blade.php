@@ -1,17 +1,19 @@
 @php
-    $loanId = trim((string) request('loan_id'));
+    $day = trim((string) request('day'));
 
-    // One row per receipt, built from its allocations (paid_payment_schedules).
-    $payments = \App\Models\PaidPaymentSchedule::query()
+    $paymentsByDay = \App\Models\PaidPaymentSchedule::query()
         ->with(['payment', 'paymentSchedule.loan.debtor'])
-        ->when($loanId !== '', function ($query) use ($loanId) {
-            $query->whereHas('paymentSchedule', fn ($schedule) => $schedule->where('loan_id', $loanId));
+        ->when($day !== '', function ($query) use ($day) {
+            $query->whereHas('payment', fn ($payment) => $payment->whereDate('paid_at', $day));
         })
         ->orderByDesc('payment_id')
         ->orderBy('payment_schedule_id')
-        ->limit(100)
         ->get()
-        ->groupBy('payment_id');
+        ->groupBy('payment_id')
+        ->groupBy(fn ($allocations) => \Carbon\Carbon::parse($allocations->first()->payment->paid_at)->toDateString())
+        ->map(fn ($dailyPayments) => $dailyPayments->groupBy(
+            fn ($allocations) => $allocations->first()->paymentSchedule->loan->debtor->id
+        ));
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -21,15 +23,10 @@
     <title>Overdue Reports</title>
 </head>
 <body>
-
     <form method="GET" action="{{ url('/reports/overdue') }}">
-        <input type="text" name="loan_id" list="loan-ids" value="{{ $loanId }}">
-        <datalist id="loan-ids">
-            @foreach ($overdues->pluck('loan_id')->unique() as $overdueLoanId)
-                <option value="{{ $overdueLoanId }}"></option>
-            @endforeach
-        </datalist>
-        <button type="submit">Go</button>
+        <label for="day">Payment date:</label>
+        <input id="day" type="date" name="day" value="{{ $day }}">
+        <button type="submit">Filter</button>
     </form>
 
     <br>
@@ -44,28 +41,42 @@
                 <th>Payment Allocation</th>
             </tr>
         </thead>
-
         <tbody>
-            @forelse ($payments as $allocations)
-                @php
-                    $payment = $allocations->first()->payment;
-                    $loan = $allocations->first()->paymentSchedule->loan;
-                @endphp
-                <tr>
-                    <td>{{ \Carbon\Carbon::parse($payment->paid_at)->format('h:i:s') }}</td>
-                    <td>{{ $loan->id }}</td>
-                    <td>{{ $loan->debtor->fname }} {{ $loan->debtor->lname }}</td>
-                    <td>{{ number_format($payment->amount, 2) }}</td>
-                    <td>
-                        @foreach ($allocations as $allocation)
-                            #{{ $allocation->paymentSchedule->id }}
-                            {{ $allocation->paymentSchedule->date->format('F j, Y') }}
-                            {{ number_format($allocation->amount, 2) }}
-                            balance {{ number_format($allocation->paymentSchedule->balance, 2) }}
-                            <br>
-                        @endforeach
-                    </td>
-                </tr>
+            @forelse ($paymentsByDay as $paymentDate => $paymentsByDebtor)
+                @foreach ($paymentsByDebtor as $debtorPayments)
+                    @php
+                        $debtor = $debtorPayments->first()->first()->paymentSchedule->loan->debtor;
+                    @endphp
+                    <tr>
+                        <td colspan="4">
+                            {{ \Carbon\Carbon::parse($paymentDate)->format('F j, Y') }} —
+                            {{ $debtor->fname }} {{ $debtor->lname }}
+                        </td>
+                        <td><strong>{{ $debtorPayments->count() }} payments made by this person that day</strong></td>
+                    </tr>
+
+                    @foreach ($debtorPayments as $allocations)
+                        @php
+                            $payment = $allocations->first()->payment;
+                            $loan = $allocations->first()->paymentSchedule->loan;
+                        @endphp
+                    <tr>
+                        <td>{{ \Carbon\Carbon::parse($payment->paid_at)->format('h:i:s') }}</td>
+                        <td>{{ $loan->id }}</td>
+                        <td>{{ $loan->debtor->fname }} {{ $loan->debtor->lname }}</td>
+                        <td>{{ number_format($payment->amount, 2) }}</td>
+                        <td>
+                            @foreach ($allocations as $allocation)
+                                #{{ $allocation->paymentSchedule->id }}
+                                {{ $allocation->paymentSchedule->date->format('F j, Y') }}
+                                {{ number_format($allocation->amount, 2) }}
+                                balance {{ number_format($allocation->paymentSchedule->balance, 2) }}
+                                <br>
+                            @endforeach
+                        </td>
+                    </tr>
+                    @endforeach
+                @endforeach
             @empty
                 <tr>
                     <td colspan="5">No payments found.</td>
@@ -73,6 +84,5 @@
             @endforelse
         </tbody>
     </table>
-
 </body>
 </html>

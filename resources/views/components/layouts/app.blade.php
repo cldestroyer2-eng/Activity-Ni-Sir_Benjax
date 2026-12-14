@@ -29,6 +29,13 @@
                         Loans
                     </a>
                 </nav>
+                <nav aria-label="Reports navigation">
+                    <a href="{{ route('reports.daily-collection') }}"
+                        @if (request()->routeIs('reports.daily-collection')) aria-current="page" @endif
+                        class="inline-flex rounded-lg px-4 py-2 text-sm font-semibold hover:bg-white/15 aria-[current=page]:bg-white/10">
+                        Daily Collection
+                    </a>
+                </nav>
 
             </div>
         </header>

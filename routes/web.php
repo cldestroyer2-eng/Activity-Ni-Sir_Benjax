@@ -2,9 +2,8 @@
 
 use App\Http\Controllers\DebtorController;
 use App\Http\Controllers\LoanController;
-
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ReportController;
+use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/loans')->name('home');
 
@@ -18,5 +17,7 @@ Route::get('/loans/{loan}', [LoanController::class, 'show']);
 
 Route::get('/reports/overdue', [ReportController::class, 'overdue']);
 
-// Route::resource('loans', LoanController::class)->only(['index', 'show']);
+Route::get('/reports/daily-collection', [ReportController::class, 'dailyCollection'])
+    ->name('reports.daily-collection');
 
+// Route::resource('loans', LoanController::class)->only(['index', 'show']);
